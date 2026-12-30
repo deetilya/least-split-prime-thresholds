@@ -1,0 +1,654 @@
+\ifdefined\XeTeXversion\else
+  \ifdefined\pdfoutput
+    \pdfoutput=1
+  \fi
+\fi
+\documentclass[11pt]{amsart}
+\usepackage{iftex}
+\usepackage{amssymb,booktabs}
+\ifXeTeX
+  \usepackage[xetex,hidelinks]{hyperref}
+\else
+  \usepackage[hidelinks]{hyperref}
+\fi
+\hypersetup{
+  pdftitle={Sharp thresholds for the least split prime in imaginary quadratic fields},
+  pdfauthor={Raditya Muhyidin Wijaya},
+  pdfsubject={The two bounds proposed in OEIS A330162},
+  pdfkeywords={imaginary quadratic fields, split primes, Chebotarev, OEIS A330162}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\e}{\mathrm e}
+\newcommand{\Nm}{\mathrm N}
+\newcommand{\pp}{\mathfrak p}
+\newcommand{\last}{1\,154\,008}
+\newcommand{\edge}{31\,522\,396}
+\newcommand{\topN}{40\,000\,000\,000}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\zdo}[1]{\href{https://doi.org/10.5281/zenodo.#1}{doi:10.5281/zenodo.#1}}
+\setlength{\emergencystretch}{1em}
+\addtolength{\textwidth}{30pt}
+\addtolength{\oddsidemargin}{-15pt}
+\addtolength{\evensidemargin}{-15pt}
+\raggedbottom
+
+\begin{document}
+\title[Sharp thresholds for the least split prime]{Sharp thresholds for the
+least split prime in imaginary quadratic fields}
+\author{Raditya Muhyidin Wijaya}
+\thanks{Independent Researcher. ORCID
+\href{https://orcid.org/0009-0000-7625-6596}{0009-0000-7625-6596}.}
+\date{30 December 2026}
+\subjclass[2020]{Primary 11R11, 11R44. Secondary 11M41, 11Y35}
+\keywords{least split prime, imaginary quadratic field, fundamental
+discriminant, explicit Chebotarev theorem, OEIS A330162}
+
+\begin{abstract}
+Let $b(d)$ be the least rational prime that splits in the imaginary
+quadratic field of fundamental discriminant $-d$. We prove that the
+largest $d$ with $4b(d)^2\ge d$ is $5460$, and the largest with
+$4b(d)^3\ge d$ is $\last$. Thus the list in OEIS A330162 is complete
+at $810$ terms. We combine an integer sieve through $4\cdot10^{10}$
+with two estimates of Greni\'e and Molteni. One argument assumes
+Dedekind ERH, the other RH and quadratic Dirichlet GRH. We explain
+how external Lean~4 proofs supply these hypotheses.
+\end{abstract}
+\maketitle
+
+\section{The two thresholds}\label{sec:start}
+
+For a negative fundamental discriminant $-d$ write
+$F=\Q(\sqrt{-d})$ and $\chi_{-d}(n)=\bigl(\frac{-d}{n}\bigr)$ for
+the Kronecker character. Define
+\[
+ b(d)=\min\{p\text{ prime}:\chi_{-d}(p)=1\}.
+\]
+Such primes split in $F$ and exist by Dirichlet's theorem for
+$1\bmod d$. Jianing Song \cite{song} writes $b(-d)$ for our $b(d)$.
+We prove both bounds proposed in that entry.
+
+\begin{theorem}\label{thm:main}
+Assume either {\rm(E)} the extended Riemann hypothesis for Dedekind
+zeta functions of all number fields, or {\rm(Q)} the Riemann hypothesis
+for $\zeta(s)$ and the generalized Riemann hypothesis for all primitive
+quadratic Dirichlet characters. Then for every negative fundamental
+discriminant $-d$ one has
+\begin{equation}\label{eq:target}
+ \begin{aligned}
+  4b(d)^2&<d &&\text{if }d>5460,\\
+  4b(d)^3&<d &&\text{if }d>\last.
+ \end{aligned}
+\end{equation}
+Both cutoffs are sharp, with $b(5460)=37$ and $b(\last)=73$.
+\end{theorem}
+
+\begin{corollary}\label{cor:song}
+Under either hypothesis of Theorem~\ref{thm:main}, the set
+\[
+ \mathcal S=\{d>0:-d\text{ is fundamental},\quad
+                     4b(d)^2<d<4b(d)^3\}
+\]
+has cardinality $810$ and maximum $\last$.
+\end{corollary}
+
+\subsection{Status of the hypotheses}
+Read Theorem~\ref{thm:main} conditionally on (E) or (Q), or
+unconditionally by invoking the corresponding external Lean~4 proof.
+These inputs are machine-verified proof artifacts. No journal
+refereeing is claimed.
+
+In both statements the open strip is $0<\Re s<1$.
+For (E), the formalization of OpenAI \cite{erh} quantifies over every
+number field $K$ and every function $Z$ holomorphic off $1$ that
+agrees with the Dedekind zeta series of $K$ on $\Re s>1$. The usual
+continuation of $\zeta_K$, with any assigned value at $1$, meets both
+conditions. The conclusion places every zero of $Z$ in the open
+strip on the critical line. For (Q), the shorter formalization of
+Sernau and collaborators \cite{grh}, based on work of Alp\"oge with
+Claude, proves RH and the critical-line assertion for all Dirichlet characters
+of every positive modulus. Restricting to the primitive quadratic
+characters gives (Q).
+
+Andrew V. Sutherland's independent verification records
+\cite{suthE,suthQ} include isolated reruns on 24 December 2026.
+They report kernel and statement checks with only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}
+in the axiom reports. The statements have no height or conductor
+cutoff. We rely on the reported checks and have not rebuilt those
+libraries. There is no Lean~4 formalization of this paper.
+
+\subsection{Previous results and the remaining intervals}
+Set
+\begin{equation}\label{eq:cuts}
+ A=5460,\quad C=\last,\quad B=4\cdot199^3=\edge,\quad N=4\cdot10^{10}.
+\end{equation}
+All logarithms are natural. At $d=C+3$ we have $4\cdot61^3<d<4\cdot67^3$,
+so a witness must be at most $61$. Once $d>B$, every prime through
+$199$ is small enough.
+
+Yi Yu \cite[Theorem~5 and \S7.4]{yu} gives, under (Q), the bound
+$r_D<\frac65\log^2|D|$ for the least split prime of a fundamental
+discriminant $D\ne1$ outside six exceptions. More directly relevant
+here is Yu's sieve of both signs up to $10^{15}$. Among the $22$
+negative candidates with no split through $199$ in the published
+data, the smallest absolute value is $75\,804\,607\,844\,532$.
+Thus those data already imply the cubic inequality on $(B,N]$.
+Yu also computes the least primes for $|D|<10^7$ in testing the
+logarithmic bound.
+
+Deep Bhattacharjee \cite[\S6]{bh} gives the square inequality for
+$10^6<d\le2^{40}$ by sieving with primes below $1000$. This also
+gives the cubic inequality for $4\cdot997^3<d\le2^{40}$.
+The link with class groups is useful in one direction. If $p$ splits
+and $4p^c<d$, a prime ideal above $p$ has class of order greater
+than $c$ \cite[Lemma~1]{ekn}. A lower bound for the class group
+exponent does not by itself supply such a prime. Elsenhans,
+Kl\"uners and Nicolae also use a sieve for large least split primes
+\cite[Algorithms~4--5]{ekn}.
+
+We determine both last failures by checking the low square range
+and the varying cubic threshold on $(C,B]$. We recompute the overlap
+through $N$ independently and give two analytic arguments beyond $N$.
+Song's table and earlier Lean checks of the bounded count predate
+this work. The cubic bound excludes all later terms.
+
+In particular a reader willing to use Yu's data can stop the
+finite search at $B$ and use Proposition~\ref{prop:direct} or
+\ref{prop:quadratic} for $d\ge N$. The larger computation below
+keeps the finite proof independent of any published table.
+
+\clearpage
+\section{Splitting and the analytic range}\label{sec:analytic}
+
+\subsection{Testing a rational prime}
+The possibilities for $-d$ to be fundamental, with a generator of
+the full ring of integers and the corresponding polynomial, are as follows.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Condition & Generator & Polynomial\\
+\midrule
+$d$ squarefree, $d\equiv3\bmod4$ &
+$(1+\sqrt{-d})/2$ & $T^2-T+(1+d)/4$\\
+$d=4m$, $m$ squarefree, $m\equiv1,2\bmod4$ &
+$\sqrt{-m}$ & $T^2+m$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In both rows the polynomial has discriminant $-d$. Reduction modulo
+$p$ gives a product of two copies of $\Z/p\Z$ precisely when there
+are two distinct roots. For odd $p$, completing the square gives the
+test that $-d$ is a nonzero square modulo $p$. In characteristic
+two the second polynomial has a repeated root and the first has
+two roots exactly when $(1+d)/4$ is even. We have proved
+\begin{equation}\label{eq:local}
+ \chi_{-d}(p)=1\quad\Longleftrightarrow\quad
+ \begin{cases}
+ d\equiv7\pmod8,&p=2,\\
+ (-d)^{(p-1)/2}\equiv1\pmod p,&p\text{ odd}.
+ \end{cases}
+\end{equation}
+Here the odd case uses Euler's criterion. In particular no ramified
+prime passes the test.
+
+\subsection{An explicit Chebotarev bound}
+The numerical estimates below use exact rationals, including all
+terminating decimals. We will use
+\begin{equation}\label{eq:const}
+ \log N<25,\qquad \log46<4,\qquad
+ 4\cdot46^6=37\,897\,187\,584<N .
+\end{equation}
+Indeed, the exponential series gives $\e>8/3$, and
+$8^{25}>N3^{25}$ and $8^4>46\cdot3^4$.
+
+\begin{proposition}\label{prop:direct}
+Under {\rm(E)}, if $d\ge N$ then $4b(d)^3<d$.
+\end{proposition}
+\begin{proof}
+Let $L/K$ be a Galois extension with group $G$. For a conjugacy
+class $\mathcal C$ put $g=|G|/|\mathcal C|$. The $k=0$ case of the
+theorem of Greni\'e and Molteni \cite[p.~2]{gmC} gives an unramified
+prime ideal of $K$ with Frobenius class $\mathcal C$ and norm at most
+\[
+ (1.075\log|\Delta_L|+2g+15)^2.
+\]
+Here $|\Delta_L|$ is the absolute discriminant of the top field.
+Take $L=F$, $K=\Q$ and $\mathcal C=\{1\}$. Then $g=2$,
+$|\Delta_L|=d$ and trivial Frobenius means splitting. The norm in
+the base field is the rational prime itself. Hence
+\begin{equation}\label{eq:cheb}
+ b(d)\le\left(\tfrac{43}{40}\log d+19\right)^2.
+\end{equation}
+Put $t=\frac16\log(d/N)\ge0$. By \eqref{eq:const},
+\[
+ \tfrac{43}{40}\log d+19
+ <\tfrac{367}{8}+\tfrac{129}{20}t
+ \le46(1+t)\le46\e^t .
+\]
+Consequently $4b(d)^3<4\cdot46^6\,d/N<d$.
+\end{proof}
+
+\subsection{A proof using only quadratic characters}
+We give a direct argument from the first smoothed prime ideal
+estimate. It uses the zero statement solely for $\zeta_F$.
+In the half-plane of absolute convergence the local factors for
+split, inert and ramified primes are respectively
+\[
+ (1-p^{-s})^{-2},\qquad (1-p^{-2s})^{-1},\qquad (1-p^{-s})^{-1}.
+\]
+Thus $\zeta_F(s)=\zeta(s)L(s,\chi_{-d})$ there and by continuation.
+Since $-d$ is fundamental, $\chi_{-d}$ is primitive of conductor $d$.
+Both factors are holomorphic in the open strip, so (Q) places all
+zeros of $\zeta_F$ there on the line $\Re s=1/2$.
+
+\begin{proposition}\label{prop:quadratic}
+Under {\rm(Q)}, if $d\ge N$ then $4b(d)^3<d$.
+\end{proposition}
+\begin{proof}
+Set
+\[
+ u=(d/4)^{1/6},\qquad x=u^2,\qquad y=u/46,\qquad D=\log d.
+\]
+Now $y>1$ by \eqref{eq:const}. Since $\log y\le y-1$, we have
+\begin{align*}
+ D&=\log(4\cdot46^6)+6\log y<25+6(y-1)\le25y,\\
+ \log x&=2\log46+2\log y<8+2(y-1)\le8y .
+\end{align*}
+For nonzero prime ideals $\pp$ of $F$ define
+\[
+ P(x)=\sum_{\substack{\pp,\ a\ge1\\(\Nm\pp)^a\le x}}
+          \log(\Nm\pp)\left(1-\frac{(\Nm\pp)^a}{x}\right).
+\]
+This is $\psi_F^{(1)}(x)/x$ in Greni\'e and Molteni's notation.
+In the first inequality of \cite[Theorem~1.1, p.~3]{gmS} take
+$n_F=2$, $|\Delta_F|=d$ and $x>2116>3$. Dividing by $x$ gives
+\begin{align*}
+ P(x)\ge{}&x/2-u(0.5375D+3.3169)-\log x\\
+           &{}-(1.0155D+4.1337)-(D+1.17)/x .
+\end{align*}
+For example, $3.3169=5.3879-2(1.0355)$. Since $u=46y$ and
+$y\ge1$, dividing by $y^2$ gives
+\begin{equation}\label{eq:lower}
+ \frac{P(x)}{y^2}\ge
+ 1058-46(16.7544)-8-29.5212-\frac{26.17}{2116}
+ =\frac{1321251731}{5290000}>249 .
+\end{equation}
+
+Suppose that no split prime is strictly less than $x$. A prime at
+$x$ has weight zero. Each inert prime contributing to $P(x)$ has
+$p\le u$ and supplies one ideal of norm $p^2$. Each ramified prime
+divides $d$ and supplies one ideal of norm $p$. All powers of an
+ideal of norm $q$ contribute at most
+$\lfloor\log x/\log q\rfloor\log q\le\log x$. Hence
+\[
+ P(x)\le\bigl(\pi(u)+\omega(d)\bigr)\log x ,
+\]
+where $\pi$ counts primes and $\omega$ counts distinct prime divisors.
+
+Write $\lfloor u\rfloor=6a+r$ with $0\le r<6$. Counting $2,3$ and
+the two coprime residue classes modulo $6$, with $1$ removed, gives
+\[
+ \pi(u)\le2a+1+\mathbf1_{r\ge1}+\mathbf1_{r\ge5}\le u/3+2 .
+\]
+Also $d\ge11^{\omega(d)-2}$. This is immediate for at most two
+prime factors, follows from $30>11$ and $210>11^2$ for three and
+four, and persists since each further prime is at least $11$.
+The exponential series through $1/3!$ and a geometric bound for
+the tail give
+\[
+ \e\le\frac83+\frac{1/24}{1-1/5}=\frac{87}{32}<\frac{11}{4}.
+\]
+Since $11^5<4^9$, it follows that $\e^9<11^4$ and $\log11>9/4$.
+Thus $\omega(d)\le2+D/\log11<2+100y/9$. Combining the estimates,
+\[
+ \frac{P(x)}{y^2}\le
+ 8\left(\frac{46}{3}+2+2+\frac{100}{9}\right)
+ =\frac{2192}{9}<244 ,
+\]
+contrary to \eqref{eq:lower}. A split prime $p<x$ exists, so
+$4b(d)^3\le4p^3<4x^3=d$.
+\end{proof}
+
+Yu's Theorem~5 \cite{yu} also suffices for this last proposition.
+Indeed $\log d<25+6t\le25\e^t$ with $t$ as above, so that
+$b(d)<750\e^{2t}$ and $4\cdot750^3<N$. The argument with $P(x)$
+makes the deduction from the smoothed estimate independent of
+the computations in that theorem.
+
+\section{The finite range}\label{sec:finite}
+
+For an integer $d$ satisfying the congruence conditions in
+Section~\ref{sec:analytic}, call $p$ a witness for the exponent $e$
+if it passes \eqref{eq:local} and $4p^e<d$. We use this terminology
+even when the relevant squarefreeness condition is dropped.
+
+\begin{proposition}\label{prop:finite}
+Suppose $d\equiv3\bmod4$ or $d\equiv4,8\bmod16$. There is a witness
+$p\le199$ for $e=2$ on $(A,C]$ and for $e=3$ on $(C,N]$.
+\end{proposition}
+\begin{proof}[Computer-assisted proof]
+The class $d\equiv7\bmod8$ has witness $2$. Start with the remaining
+classes $R=\{3,4,8,11\}$ modulo $M=16$. Since
+$4\cdot17^2<A$ and $4\cdot17^3<C$, every prime through $17$
+is small enough on the respective intervals. For each odd prime
+$p\le17$ in order, replace $R$ by
+\[
+ \{r+jM:r\in R,\ 0\le j<p,\ (-r-jM)^{(p-1)/2}\not\equiv1\pmod p\}
+\]
+and then replace $M$ by $pM$. Each residue lifts exactly once to each
+class modulo $p$, because $p\nmid M$. The $(p+1)/2$ lifts retained
+include the zero class modulo $p$. Inductively the final $R$ consists
+of precisely the classes still lacking a witness through $17$, with
+\[
+ M=4\,084\,080,\qquad |R|=36\,288 .
+\]
+
+Fix $r\in R$ with $0\le r<M$. Bit $k$, starting at $0$, represents
+$d=r+kM$. For $z\ge0$ the prefix
+\[
+ H_r(z)=2^{1+\lfloor(z-r)/M\rfloor}-1
+\]
+marks exactly $d\le z$. The exponent is zero when $z<r$.
+On $(l,h]$ we start with the exclusive or of $H_r(h)$ and $H_r(l)$.
+
+For each prime $17<p\le199$ form a block of $p$ bits, with bit $j$
+set exactly when $jM$ passes \eqref{eq:local} for $p$. Repeat this
+block and shift the result right by $s=rM^{-1}\bmod p$, taking
+$0\le s<p$. The shifted bit $k$ now tests the right residue, since
+$(k+s)M\equiv kM+r\bmod p$. With $K=\lfloor N/M\rfloor=9794$,
+$\lfloor K/p\rfloor+2$ blocks suffice, as
+\[
+ (\lfloor K/p\rfloor+2)p>K+p-1\ge k+s .
+\]
+The blocks occupy disjoint positions, so multiplication by a
+geometric sum of powers of $2^p$ repeats them without carries.
+
+If the shifted mask is $T$, replace the current mask $L$ by
+\begin{equation}\label{eq:update}
+ L\ \mathbin{\&}\ \bigl((\mathord{\sim}T)\mathbin{|}H_r(4p^e)\bigr),
+\end{equation}
+using bitwise complement, conjunction and disjunction. In particular
+an equality $d=4p^e$ survives this step. By induction the set bits
+are exactly those members of the interval in this progression
+lacking a witness among all primes used so far. The outer conjunction
+keeps the mask finite. We stop early only for an empty mask.
+
+Table~\ref{tab:finite} gives the sums of the initial and final bit
+counts over $R$. Appendix~\ref{sec:program} gives executable code
+for this computation. Both final counts vanish.
+\end{proof}
+
+\begin{table}[ht]
+\caption{Counts after lifting through $17$ and after testing through
+$199$. No squarefreeness filter is used.}\label{tab:finite}
+\centering
+\begin{tabular}{@{}lcrr@{}}
+\toprule
+Interval & Exponent & Initial bits & Final bits\\
+\midrule
+$(A,C]$ & $2$ & $10\,205$ & $0$\\
+$(C,N]$ & $3$ & $355\,399\,052$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Independent checks}
+Two C++20 computations check different supersets of the required
+discriminants. Neither is needed to run the proof in the appendix.
+
+The first builds the sets $S_p=\{-a^2\bmod p:1\le a<p\}$ for
+odd primes $p\le199$. It crosses out multiples of each square
+$a^2$, $a\ge2$, through $B$ and tests the two fundamental
+discriminant conditions on $d$ or $d/4$ as appropriate. For each
+of the $9\,581\,670$ resulting inputs it finds the first splitting
+prime in increasing order and tests the two strict bounds wherever
+required. For $B<d\le N$ all primes through $199$ are small enough.
+Here the program lifts through $23$, discarding the residues in
+$S_p$ for each $p$. There remain $4\,354\,560$ classes modulo
+$1\,784\,742\,960$. Each of the $97\,518\,245$ candidates in the
+interval has a witness among the primes from $29$ to $199$.
+
+The second computation takes $d=4n-s$ for $s=0,1$. On $(l,h]$
+the indices run from $\lfloor(l+s)/4\rfloor+1$ through
+$\lfloor(h+s)/4\rfloor$. It tests primes through $251$ individually
+while $d\le4\cdot251^e$ and up to the next multiple of $64$ in $n$.
+Thereafter bit $j$ in word $w$ represents $n=64w+j$. For each $p$
+the mask of failures of \eqref{eq:local} is periodic in $w$ with
+period $p$, since $d$ changes by $256p$. This also preserves the
+test at $2$. The program intersects these masks, clipping the final
+word, and checks the fundamental discriminant conditions on survivors.
+Among $19\,999\,997\,270$ inputs the only ones without witnesses
+were $5868$ and $7392$, respectively $12$ and $0$ modulo $16$.
+Neither can occur in Proposition~\ref{prop:finite}.
+
+Both checks use integer arithmetic. In the first, even the final
+increment when marking square multiples is at most $2B<2^{31}$.
+The larger offsets and counts use unsigned $64$-bit integers,
+as does the sum of witness primes, bounded by $199N$.
+In the second, a full final word is handled separately so that
+no shift by $64$ occurs. The least set bit is located only in
+nonzero words.
+
+\clearpage
+\section{Sharpness and the sequence}\label{sec:endpoints}
+
+\begin{lemma}\label{lem:sharp}
+The discriminants $-A$ and $-C$ are fundamental. Their least split
+primes are $37$ and $73$, respectively.
+\end{lemma}
+\begin{proof}
+We have
+\[
+ A=4(3\cdot5\cdot7\cdot13),\qquad C=4(2\cdot67\cdot2153).
+\]
+The two products in parentheses are squarefree and respectively $1$ and
+$2$ modulo $4$. Primality of $2153$ follows by trial division through
+$43$, the largest prime below $\sqrt{2153}$.
+
+At $A$ the primes $2,3,5,7,13$ ramify. At $C$ the ramified primes
+below $73$ are $2$ and $67$. For clarity, the following rows give
+the remaining odd primes $q$ below the indicated first split and
+the least positive residues $a=-d\bmod q$.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+$d=A$, $q$ &11&17&19&23&29&31&&&&\\
+$a$ &7&14&12&14&21&27&&&&\\
+\midrule
+$d=C$, $q$ &3&5&7&11&13&17&19&23&29&31\\
+$a$ &2&2&5&2&2&3&14&17&18&29\\
+$d=C$, $q$ &37&41&43&47&53&59&61&71&&\\
+$a$ &22&19&26&30&14&32&51&26&&\\
+\bottomrule
+\end{tabular}
+\end{center}
+For every displayed pair $(q,a)$ $a^{(q-1)/2}\equiv-1\bmod q$, by modular
+squaring. Finally $-A\equiv4^2\bmod37$ and $-C\equiv7^2\bmod73$.
+Equation~\eqref{eq:local} proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For fundamental $-d$, every witness bounds $b(d)$ from above.
+Proposition~\ref{prop:finite} gives the square bound on $(A,C]$ and
+the cubic bound on $(C,N]$. Proposition~\ref{prop:direct} under (E)
+or Proposition~\ref{prop:quadratic} under (Q) gives the cubic bound
+on $[N,\infty)$. Since $b(d)\ge2$, the cubic bound always implies
+the square bound. Lemma~\ref{lem:sharp} gives
+\[
+ 4b(A)^2=4\cdot37^2=5476>A,\qquad
+ 4b(C)^3=4\cdot73^3=1\,556\,068>C .
+\]
+Each proposed cutoff therefore fails at the endpoint itself.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:song}]
+The cubic bound excludes every $d>C$. For $1\le d\le C$ we mark
+square multiples as in Section~\ref{sec:finite} and retain precisely
+the fundamental discriminants. We find $b(d)$ by testing $2$ first
+and then the odd primes through $199$ in order. Failure to find a
+split would abort the computation. Among $350\,782$ fundamental
+inputs there are $65$ failures of the strict square bound, the last
+at $A$. The strict double inequality defining $\mathcal S$ holds
+for $810$ inputs. The last is $C$, with
+$4\cdot73^2=21\,316<C<4\cdot73^3$. This enumeration is included
+in Appendix~\ref{sec:program}. A subsequent comparison agrees with
+Song's table \cite{song} at every index.
+\end{proof}
+
+\clearpage
+\appendix
+\section{Finite verification in Python}\label{sec:program}
+Run with assertions enabled. The two printed pairs give the exponent
+and initial bit count in Table~\ref{tab:finite}. The last line gives
+the number of fundamental inputs, the number and last pair of square
+failures, and the size and maximum of $\mathcal S$.
+\begingroup
+\footnotesize
+\begin{verbatim}
+from math import isqrt
+A, C, N = 5460, 1154008, 40000000000
+P = [p for p in range(3, 200, 2)
+     if all(p % i for i in range(2, isqrt(p)+1))]
+def hit(d, p):
+    return pow(-d, (p-1)//2, p) == 1
+
+M, R = 16, [3, 4, 8, 11]
+for p in P:
+    if p <= 17:
+        R = [r+j*M for r in R for j in range(p)
+             if not hit(r+j*M, p)]
+        M *= p
+assert (M, len(R)) == (4084080, 36288)
+masks = []
+for p in P:
+    if p > 17:
+        block = sum(1 << j for j in range(p) if hit(j*M, p))
+        repeat = ((1 << ((N//M//p+2)*p))-1) // ((1 << p)-1)
+        masks.append((p, pow(M, -1, p), block*repeat))
+
+for l, h, e in [(A, C, 2), (C, N, 3)]:
+    count = 0
+    for r in R:
+        def H(z):
+            return (1 << ((z-r)//M+1))-1
+        L = H(h) ^ H(l)
+        count += L.bit_count()
+        for p, inv, mask in masks:
+            if not L:
+                break
+            L &= ~(mask >> (r*inv % p)) | H(4*p**e)
+        assert L == 0
+    print(e, count)
+
+sf = bytearray([1])*(C+1)
+for a in range(2, isqrt(C)+1):
+    sf[a*a::a*a] = bytes(C//(a*a))
+total, bad, terms = 0, [], []
+for d in range(1, C+1):
+    if (d % 4 == 3 and sf[d]) or (d % 16 in (4, 8) and sf[d//4]):
+        total += 1
+        b = 2 if d % 8 == 7 else next(p for p in P if hit(d, p))
+        if 4*b**2 >= d:
+            bad.append((d, b))
+        if 4*b**2 < d < 4*b**3:
+            terms.append(d)
+print(total, len(bad), bad[-1], len(terms), terms[-1])
+\end{verbatim}
+\endgroup
+
+\clearpage
+\section*{Reproducibility and disclosures}
+\subsection*{Code and data availability}
+The appendix suffices to repeat the finite proof with Python~3.10
+or later. The accompanying files \texttt{verify\_masks.py} and
+\texttt{reconstruct\_table.py} give the two computations separately.
+The latter can compare the result with a two-column file after
+enumeration. The scripts \texttt{constants.py} and
+\texttt{boundary\_spot\_checks.py} check the rational estimates and
+the boundary cases. The latter also compares polynomial root counts
+with symbols computed by quadratic reciprocity at all $54$ primes
+through $251$ for $4982$ fundamental inputs in four windows.
+The two independent programs are \texttt{sieve\_residue.cpp} and
+\texttt{audit\_wordscan.cpp}. The companion package includes the
+six recorded outputs.
+
+\subsection*{Disclosure of AI assistance}
+OpenAI Codex and \mbox{Google Antigravity} assisted the author with
+mathematical development, checking, programming and manuscript preparation.
+The human author takes full responsibility for the arguments,
+computations, references and text.
+
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{5pt}
+
+\bibitem{bh}
+D. Bhattacharjee,
+\emph{Split primes and the exponent of imaginary quadratic class groups},
+\href{https://www.preprints.org/manuscript/202611.1131}{Preprints.org 202611.1131}
+(November 2026). Paper, code and data, v1.0.0,
+\zdo{24093928}.
+
+\bibitem{ekn}
+A.-S. Elsenhans, J. Kl\"uners and F. Nicolae,
+\emph{Imaginary quadratic number fields with class groups of small
+exponent}, \arx{1803.02056v1} (2018).
+
+\bibitem{gmS}
+L. Greni\'e and G. Molteni,
+\emph{Explicit smoothed prime ideals theorems under GRH},
+\arx{1312.4465v5} (2015).
+
+\bibitem{gmC}
+L. Greni\'e and G. Molteni,
+\emph{Conditional upper bound for the $k$-th prime ideal with given
+Artin symbol}, \arx{1906.01994v2} (2020).
+
+\bibitem{erh}
+OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta
+functions}, Lean~4 proof, family~384, December 2026,
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean#L200-L244}{revision
+\texttt{0a7d702ba75d}, definitions and theorem}.
+
+\bibitem{grh}
+Sernau and collaborators, \emph{GRH for Dirichlet $L$-functions,
+in Lean 4}, compact edition, 25 November 2026, repository \texttt{lsernau/grh-lean}, revision
+\texttt{72fead10},
+\href{https://github.com/lsernau/grh-lean/blob/72fead10/grh-compact/src/Statements.lean}{statements}
+and \href{https://github.com/lsernau/grh-lean/blob/72fead10/grh-compact/src/Main.lean}{theorems}.
+
+\bibitem{song}
+J. Song, \emph{The On-Line Encyclopedia of Integer Sequences},
+\href{https://oeis.org/A330162}{entry A330162}, 4 December 2019,
+OEIS Foundation Inc., with
+\href{https://oeis.org/A330162/b330162.txt}{table of terms 1--810}.
+
+\bibitem{suthE}
+A. V. Sutherland,
+\href{https://math.mit.edu/~drew/erh/index.html}{\emph{Verification files
+for a Lean proof of the Riemann Hypothesis for Dedekind zeta functions}},
+updated 24 December 2026, with
+\href{https://math.mit.edu/~drew/erh/rerun/check-erh/check.out}{isolated check log}.
+
+\bibitem{suthQ}
+A. V. Sutherland,
+\href{https://math.mit.edu/~drew/shortgrh/}{\emph{Verification files for
+the shorter Lean proof of RH and of GRH for Dirichlet $L$-functions}},
+updated 24 December 2026, with
+\href{https://math.mit.edu/~drew/shortgrh/rerun/check-shortgrh/check.out}{isolated check log}.
+
+\bibitem{yu}
+Y. Yu, \emph{Small prime quadratic residues and non-residues under GRH},
+v1.1, 29 November 2026,
+\href{https://aixiv.online/abs/2611.03572}{aiXiv:2611.03572}.
+Paper and sieve data, \zdo{24658307}.
+
+\end{thebibliography}
+\end{document}

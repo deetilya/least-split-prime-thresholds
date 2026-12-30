@@ -1,0 +1,5 @@
+small [1,31522396] fundamental=9581670 max_b=79 first_at=656755
+4*b^2>=d count=65 last=(5460,37) 4*b^3>=d last=(1154008,73) A330162 count=810
+CRT modulus=1784742960 residues=4354560
+large (31522396,40000000000] after CRT=97518245 split_prime_sum=3185729055 max_b=167 first_at=30942935860
+PASS no counterexamples; 4*46^6=37897187584

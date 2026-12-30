@@ -1,0 +1,128 @@
+Sharp thresholds for the least split prime in imaginary quadratic fields
+Private verification record, 30 December 2026
+Raditya Muhyidin Wijaya | Independent Researcher | 0009-0000-7625-6596
+
+Scope
+-----
+The finite proof covers both strict bounds through 40,000,000,000.
+The unbounded part uses the analytic results specified in Sections 1-2.
+External Lean proofs are cited via the supplied theorem sources and
+independent check reports. No external Lean development was rebuilt.
+This paper itself has no Lean 4 formalization.
+
+Source integrity
+----------------
+Verified both supplied input manifests (24 and 7 entries) before packaging.
+Both C++ files retain the exact bytes of the sources used for the recorded
+runs. All six logs under code/logs/ retain their original bytes, including
+CRLF line endings. The two C++ records also agree byte for byte with the
+earlier independent set of run records. Python scripts were cleaned for
+standalone use, with extra consistency checks and separate table options.
+No program uses the OEIS data to decide which d to count.
+
+Local checks, CPython 3.14.8, 64-bit, assertions enabled
+------------------------------------------------------
+Run the following commands from code/. Each returned exit code 0.
+
+python -B constants.py
+  MATCH logs/constants.log
+  4 * 46^6 = 37,897,187,584 < N by 2,102,812,416.
+  1321251731/5290000 > 249 > 244 > 2192/9. Exact fractions.
+
+python -B boundary_spot_checks.py
+  MATCH logs/boundary_spot_checks.log
+  Radius 2048 around A, C, B and N. Fundamental counts 1245, 1247,
+  1243 and 1247, respectively. 4982 in total at 54 primes each.
+  347 additional probes (89 fundamental, some overlap with the windows).
+  b(5460) = 37 and 4 * 37^2 = 5476.
+  b(1154008) = 73 and 4 * 73^3 = 1556068.
+
+python -B verify_masks.py
+  MATCH logs/verify_masks.log
+  36,288 residues modulo 4,084,080.
+  (5460, 1154008]             exponent 2      10,205 candidates, 0 left.
+  (1154008, 40000000000]     exponent 3 355,399,052 candidates, 0 left.
+
+python -B reconstruct_table.py
+  Independent count 350,782 fundamental inputs, 65 square failures.
+  Last failure (5460, 37), 810 terms, largest term 1,154,008.
+
+python -B reconstruct_table.py --emit
+  Output converted to LF and saved as b330162.txt. All 810 indexed rows
+  match the two supplied snapshots of https://oeis.org/A330162/b330162.txt
+  byte for byte. The independently computed file has the same SHA-256.
+
+python -B reconstruct_table.py --compare b330162.txt
+  PASS exact OEIS index and value comparison 810
+  MATCH logs/reconstruct_table.log after prefixing the fresh output of
+  verify_masks.py. The historical table program ran the mask check first.
+
+Python code extracted directly from the manuscript verbatim environment
+  python -B -    exit 0, no data files, exact standard output below
+  2 10205
+  3 355399052
+  350782 65 (5460, 37) 810 1154008
+
+Preserved exhaustive C++ runs
+-----------------------------
+No C++ compilation or new C++ scan was performed during preparation.
+The supplied original reports record exit code 0 for both programs.
+The following results are transcribed from the hash-verified logs.
+
+sieve_residue.cpp -> logs/sieve_residue.log
+  [1, 31522396] 9,581,670 fundamental inputs, max b = 79 at 656755.
+  65 square failures, last (5460, 37). Last cubic failure (1154008, 73).
+  810 strict double-inequality terms.
+  4,354,560 residues modulo 1,784,742,960.
+  (31522396, 40000000000] 97,518,245 candidates after lifting.
+  Witness sum 3,185,729,055, largest 167 at 30,942,935,860.
+  PASS no counterexamples.
+
+audit_wordscan.cpp -> logs/audit_wordscan.log
+  2 * (287137 + 9999711498) = 19,999,997,270 input values.
+  Only 5868 and 7392 lacked a witness. Both are nonfundamental.
+  PASS 0 unresolved.
+
+Publication source and archive checks
+-------------------------------------
+Tectonic 0.17.0, SOURCE_DATE_EPOCH=1798588800
+tectonic --keep-logs -Z deterministic-mode manuscript.tex
+  Native build exit 0. 9 pages, 132830 PDF bytes, 25956 TeX bytes.
+  The initial system Fontconfig lookup lacked a default configuration.
+  Supplying a local minimal configuration for the clean builds removed the
+  diagnostic. The PDF was identical with and without this configuration.
+  0 non-ASCII bytes in manuscript.tex, 0 undefined references or citations,
+  0 overfull boxes, 0 underfull boxes, 0 missing characters.
+  10 distinct bibliography entries, 10 distinct keys cited.
+  37 internal PDF links resolve, 17 distinct HTTPS targets.
+  All 26 PDF fonts embedded. Title, author, date and ORCID inspected.
+  All nine pages rendered and visually reviewed. No live URL requests.
+  The paper uses an inline bibliography and an executable Python appendix.
+
+Each source archive contains exactly one regular file, manuscript.tex.
+A fresh extraction of each into a separate empty directory was compiled
+with the same command and epoch. The extracted source, compiled PDF and
+TeX log were compared byte for byte to the files under paper/.
+  .tar.gz    exit 0    TeX identical    PDF identical    log identical
+  .zip       exit 0    TeX identical    PDF identical    log identical
+
+SHA-256 of the paper, source archives, programs and raw records
+-------------------------------------------------------------
+6fd70f443f33c8b7ccea42347ed7b78934146ab5b32a901e3f391fd675798cb0  paper/manuscript.log
+bbd63acc9192970dd83c15b1a90bdacd64b2185d397ea63627f2d84a61d925de  paper/manuscript.pdf
+2a3040b522a33ff638a31c648f7d22905206bea3fbf6dce37344473b9a6da6e5  paper/manuscript.tex
+5f5c0fc95416e51cad5ed8dea9fb64ea65bd3b5b775b58518a743e180b7f90b8  arxiv/least-split-prime-thresholds-arxiv.tar.gz
+a0bb06a8202dbdc098b771e80732822ce99c3ed6a5cf87094406434f86b1b34e  arxiv/least-split-prime-thresholds-arxiv.zip
+f6b4259f2f400e28467a5c88d68c38fbc696b9efb02d7883901673ec9702c18a  code/audit_wordscan.cpp
+6ce656c8debeb8cd58b70f160bdb252aa182d303c0d2827c499d9ed4cd0ddbed  code/b330162.txt
+9866d757adc1e7b9fbcd6d71e64487acab477d61a1d8dbae97d32942564d062f  code/boundary_spot_checks.py
+0e88099eaf1a272674946cf964fa987c6150e2e6bde48a24d38ded5b03e39b5a  code/constants.py
+8e2f1bfa5d5590b05f9ac7d411e81074cf0d104e5eff858277e7436e660e1fd0  code/logs/audit_wordscan.log
+6170aa4dac4a0900d696ddb7dec8dc02f6d8d31c9e73f99c2d907ed47460153f  code/logs/boundary_spot_checks.log
+47501ce05983d6ec945242a83e487e7e1d09938ea302f89e56908c400108712d  code/logs/constants.log
+647bafa872df611e0fb920aaf25cb44e71408153f461222a26b320e850c2d4d4  code/logs/reconstruct_table.log
+f124b5f807d3912b97a65a011259d6a83b197882d0d65d9b779a7a6271e1291a  code/logs/sieve_residue.log
+327bc0334008082403e21b92e250c6c34980375530cb34388f9ccf5c7b2e80c8  code/logs/verify_masks.log
+b038fc176a44517bc0ae3793499912b7e6fdc9275f76b6d8e638a2f0fda3121f  code/reconstruct_table.py
+a9bdaa3d00925f5c68a5ce481953403b2cc53443eb2113a4b219dd54a9f778ed  code/sieve_residue.cpp
+7f7cd0c47aca17fd5ecc7550a657fe10eb788ef4c289af1adc76c3c939e1e449  code/verify_masks.py

@@ -1,0 +1,4 @@
+modulus 4084080 residues 36288
+exponent 2 interval (5460, 1154008) after CRT 10205 uncovered 0
+exponent 3 interval (1154008, 40000000000) after CRT 355399052 uncovered 0
+PASS

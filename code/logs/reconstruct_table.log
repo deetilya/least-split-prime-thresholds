@@ -1,0 +1,9 @@
+modulus 4084080 residues 36288
+exponent 2 interval (5460, 1154008) after CRT 10205 uncovered 0
+exponent 3 interval (1154008, 40000000000) after CRT 355399052 uncovered 0
+PASS
+fundamental 350782 square failures 65 last (5460, 37) terms 810 largest 1154008
+boundaries [(5460, 37, 5476, 202612), (1154008, 73, 21316, 1556068)]
+audit exclusions [(5868, 12, False, 41), (7392, 0, False, 43)]
+8^25 - 40000000000*3^25 = 3887387485237161709568 4*46^6 = 37897187584
+PASS exact OEIS index and value comparison 810
